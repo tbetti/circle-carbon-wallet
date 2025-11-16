@@ -21,7 +21,7 @@ export function Navigation() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 font-bold text-xl text-white hover:text-green-400 transition">
-            Carbon Bridge
+            Carbon Wallet
           </Link>
 
           {/* Navigation Links */}

@@ -32,7 +32,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Carbon Bridge - Cross-Chain USDC Transfers with Carbon Offset",
+  title: "Carbon Wallet - Cross-Chain USDC Transfers with Carbon Offset",
   description: "Move USDC across 16 blockchains and offset your environmental impact",
 };
 

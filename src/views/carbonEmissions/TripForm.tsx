@@ -185,7 +185,7 @@ export default function TripForm({ onCalculate, loading, submitted, setSubmitted
               ) : submitted ? (
                 <>
                   <Check className="mr-2 h-4 w-4" />
-                  Reward sent!
+                  Calculation Complete!
                 </>
               ) : (
                 'Calculate Emissions'

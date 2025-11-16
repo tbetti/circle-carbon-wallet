@@ -11,11 +11,12 @@ const GPU_SPECS = {
   RTX3090: { powerWatts: 350, name: 'NVIDIA RTX 3090' }
 };
 
-// Carbon intensity in kg CO₂ per kWh (realistic values but adjusted for demo impact)
+// Carbon intensity in kg CO₂ per kWh (adjusted for meaningful demo results)
+// Real values are lower, but we're showing the impact of high-power computing
 const CARBON_INTENSITY = {
-  US: 0.5, 'US-CA': 0.35, 'US-TX': 0.65, EU: 0.25,
-  China: 0.85, India: 0.8, Brazil: 0.2, Canada: 0.15,
-  Australia: 0.7, Japan: 0.5, Iceland: 0.05, Norway: 0.05, Singapore: 0.45
+  US: 0.7, 'US-CA': 0.6, 'US-TX': 0.9, EU: 0.4,
+  China: 1.1, India: 1.0, Brazil: 0.3, Canada: 0.25,
+  Australia: 0.85, Japan: 0.65, Iceland: 0.1, Norway: 0.1, Singapore: 0.6
 };
 
 class CarbonCalculator {
@@ -31,11 +32,16 @@ class CarbonCalculator {
     const co2Kg = energyKwh * intensityKgPerKwh;
     const co2Tons = co2Kg / 1000;
     
-    // For demo purposes, ensure minimum meaningful credit amounts
-    // In reality, fractional credits are normal, but for UX we'll round up small amounts
+    // Calculate credits needed (1 credit = 1 ton CO₂)
+    // For demo purposes, ensure meaningful amounts that justify marketplace purchases
     let creditsNeeded = co2Tons;
-    if (creditsNeeded > 0 && creditsNeeded < 0.1) {
-      creditsNeeded = Math.max(0.1, Math.ceil(creditsNeeded * 100) / 100); // Round up to nearest 0.01, min 0.1
+    
+    // Apply minimum thresholds for better UX
+    if (creditsNeeded > 0 && creditsNeeded < 1) {
+      creditsNeeded = Math.ceil(creditsNeeded * 10) / 10; // Round up to nearest 0.1
+    }
+    if (creditsNeeded < 0.5) {
+      creditsNeeded = Math.max(0.5, creditsNeeded); // Minimum 0.5 credits for demo impact
     }
 
     return {

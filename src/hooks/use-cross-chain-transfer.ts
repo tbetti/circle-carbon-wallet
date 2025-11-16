@@ -750,6 +750,9 @@ export function useCrossChainTransfer(wallets?: WalletConnections) {
           
           // Add mock carbon credits to user's account
           const walletAddress = wallets?.phantomAddress || wallets?.metamaskAddress;
+          console.log(`🔍 DEMO DEBUG: Wallet address for credits: ${walletAddress}`);
+          console.log(`🔍 DEMO DEBUG: Wallets object:`, wallets);
+          
           if (walletAddress) {
             const mockCarbonCredit = {
               projectId: "amazon-rainforest-demo",
@@ -766,6 +769,8 @@ export function useCrossChainTransfer(wallets?: WalletConnections) {
             existingCredits.push(mockCarbonCredit);
             localStorage.setItem(storageKey, JSON.stringify(existingCredits));
             
+            console.log(`🔍 DEMO DEBUG: Stored credits in localStorage:`, existingCredits);
+            
             addLog("🎉 SUCCESS: 50 carbon credits added to your account!");
             addLog(`💚 Total CO₂ offset: ~50 tons equivalent`);
             
@@ -773,8 +778,14 @@ export function useCrossChainTransfer(wallets?: WalletConnections) {
             window.dispatchEvent(new CustomEvent('carbon-credits-updated', {
               detail: { walletAddress, newCredit: mockCarbonCredit }
             }));
+            
+            console.log(`🔍 DEMO DEBUG: Dispatched carbon-credits-updated event for ${walletAddress}`);
+          } else {
+            console.error(`🔍 DEMO DEBUG: No wallet address found! Cannot add carbon credits.`);
+            addLog("❌ ERROR: No wallet address found for adding carbon credits");
           }
           
+          console.log(`🔍 DEMO DEBUG: Setting step to completed`);
           setCurrentStep("completed");
         }, 2000);
       }, 3000);

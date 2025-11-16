@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 interface CarbonCredit {
   projectId: string;
@@ -18,41 +18,31 @@ export const CarbonCreditsBalance: React.FC<CarbonCreditsBalanceProps> = ({ wall
   const [credits, setCredits] = useState<CarbonCredit[]>([]);
   const [totalCredits, setTotalCredits] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasTransferredInSession, setHasTransferredInSession] = useState(false);
 
   useEffect(() => {
     if (walletAddress) {
-      console.log(`🔄 Loading credits for wallet: ${walletAddress}`);
-      loadCredits();
+      console.log(`🔄 Wallet connected: ${walletAddress}`);
+      // Don't load credits immediately - only show them after a transfer in this session
+      setCredits([]);
+      setTotalCredits(0);
+      setHasTransferredInSession(false);
     } else {
       // Clear credits when wallet is disconnected
       console.log('🔄 Wallet disconnected, clearing credits');
       setCredits([]);
       setTotalCredits(0);
+      setHasTransferredInSession(false);
     }
   }, [walletAddress]);
 
-  useEffect(() => {
-    // Listen for carbon credits updates
-    const handleCreditUpdate = (event: CustomEvent) => {
-      const { walletAddress: eventWallet } = event.detail || {};
-      console.log(`🔄 Carbon credits updated for wallet: ${eventWallet}`);
-      
-      // Only refresh if the event is for the current wallet
-      if (eventWallet === walletAddress) {
-        console.log('🔄 Refreshing balance for current wallet...');
-        loadCredits();
-      }
-    };
-
-    window.addEventListener('carbon-credits-updated', handleCreditUpdate as EventListener);
+  const loadCredits = useCallback(async () => {
+    console.log(`📊 loadCredits called - walletAddress: ${walletAddress}, hasTransferredInSession: ${hasTransferredInSession}`);
     
-    return () => {
-      window.removeEventListener('carbon-credits-updated', handleCreditUpdate as EventListener);
-    };
-  }, [walletAddress]);
-
-  const loadCredits = async () => {
-    if (!walletAddress) return;
+    if (!walletAddress || !hasTransferredInSession) {
+      console.log(`📊 Early return - missing wallet or no transfer in session`);
+      return;
+    }
     
     setIsLoading(true);
     console.log(`📊 Loading credits for wallet: ${walletAddress}`);
@@ -80,7 +70,37 @@ export const CarbonCreditsBalance: React.FC<CarbonCreditsBalanceProps> = ({ wall
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [walletAddress, hasTransferredInSession]);
+
+  useEffect(() => {
+    console.log(`🔄 Setting up event listener for wallet: ${walletAddress}`);
+    
+    // Listen for carbon credits updates
+    const handleCreditUpdate = (event: CustomEvent) => {
+      const { walletAddress: eventWallet } = event.detail || {};
+      console.log(`🔄 Carbon credits updated for wallet: ${eventWallet}`);
+      console.log(`🔄 Current wallet address: ${walletAddress}`);
+      console.log(`🔄 Event detail:`, event.detail);
+      
+      // Only refresh if the event is for the current wallet
+      if (eventWallet === walletAddress) {
+        console.log('🔄 Wallet match! Setting transfer flag and loading credits...');
+        setHasTransferredInSession(true);
+      } else {
+        console.log(`🔄 Event wallet (${eventWallet}) doesn't match current wallet (${walletAddress})`);
+      }
+    };
+
+    if (walletAddress) {
+      window.addEventListener('carbon-credits-updated', handleCreditUpdate as EventListener);
+    }
+    
+    return () => {
+      if (walletAddress) {
+        window.removeEventListener('carbon-credits-updated', handleCreditUpdate as EventListener);
+      }
+    };
+  }, [walletAddress]);
 
   // Function to add credits (called after successful transfer)
   const addCredits = (projectId: string, projectName: string, quantity: number, pricePerCredit: number) => {
@@ -112,10 +132,27 @@ export const CarbonCreditsBalance: React.FC<CarbonCreditsBalanceProps> = ({ wall
     };
   }, [walletAddress, credits]);
 
+  // Load credits when hasTransferredInSession becomes true
+  useEffect(() => {
+    console.log(`📊 hasTransferredInSession changed to: ${hasTransferredInSession}`);
+    if (hasTransferredInSession && walletAddress) {
+      console.log('📊 Calling loadCredits due to transfer flag change');
+      loadCredits();
+    }
+  }, [hasTransferredInSession, walletAddress, loadCredits]);
+
   if (!walletAddress) {
     return (
       <div className="bg-gray-50 p-4 rounded-lg border">
         <p className="text-gray-500 text-center">Connect your wallet to see carbon credits</p>
+      </div>
+    );
+  }
+
+  if (!hasTransferredInSession) {
+    return (
+      <div className="bg-gray-50 p-4 rounded-lg border">
+        <p className="text-gray-500 text-center">Complete a carbon offset transfer to earn credits</p>
       </div>
     );
   }

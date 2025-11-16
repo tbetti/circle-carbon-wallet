@@ -19,7 +19,7 @@
 "use client";
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { FC, useState } from 'react'
+import { FC, useState, useEffect } from 'react'
 import { TransferView } from "../transfer";
 import { fetchGpuCost } from "@/lib/apiClient";
 import TripForm from "./TripForm"
@@ -31,7 +31,14 @@ export const Home: FC = () => {
   const [error, setError] = useState<Record<string, string> | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleCalculate = async (calculationData) => {
+  // Reset state on component mount to prevent cached results
+  useEffect(() => {
+    setData(null);
+    setSubmitted(false);
+    setError(null);
+  }, []);
+
+  const handleCalculate = async (calculationData: any) => {
     setLoading(true);
     setError(null);
     setData(null);

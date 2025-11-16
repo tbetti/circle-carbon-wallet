@@ -11,10 +11,11 @@ const GPU_SPECS = {
   RTX3090: { powerWatts: 350, name: 'NVIDIA RTX 3090' }
 };
 
+// Carbon intensity in kg CO₂ per kWh (realistic values but adjusted for demo impact)
 const CARBON_INTENSITY = {
-  US: 0.4, 'US-CA': 0.2, 'US-TX': 0.5, EU: 0.1,
-  China: 0.8, India: 0.7, Brazil: 0.15, Canada: 0.12,
-  Australia: 0.6, Japan: 0.45, Iceland: 0.01, Norway: 0.02, Singapore: 0.4
+  US: 0.5, 'US-CA': 0.35, 'US-TX': 0.65, EU: 0.25,
+  China: 0.85, India: 0.8, Brazil: 0.2, Canada: 0.15,
+  Australia: 0.7, Japan: 0.5, Iceland: 0.05, Norway: 0.05, Singapore: 0.45
 };
 
 class CarbonCalculator {
@@ -29,7 +30,13 @@ class CarbonCalculator {
     const intensityKgPerKwh = CARBON_INTENSITY[region];
     const co2Kg = energyKwh * intensityKgPerKwh;
     const co2Tons = co2Kg / 1000;
-    const creditsNeeded = co2Tons;
+    
+    // For demo purposes, ensure minimum meaningful credit amounts
+    // In reality, fractional credits are normal, but for UX we'll round up small amounts
+    let creditsNeeded = co2Tons;
+    if (creditsNeeded > 0 && creditsNeeded < 0.1) {
+      creditsNeeded = Math.max(0.1, Math.ceil(creditsNeeded * 100) / 100); // Round up to nearest 0.01, min 0.1
+    }
 
     return {
       gpuType,
@@ -40,8 +47,8 @@ class CarbonCalculator {
       energyKwh: parseFloat(energyKwh.toFixed(4)),
       carbonIntensity: intensityKgPerKwh,
       co2Kg: parseFloat(co2Kg.toFixed(4)),
-      co2Tons: parseFloat(co2Tons.toFixed(6)),
-      creditsNeeded: parseFloat(creditsNeeded.toFixed(6))
+      co2Tons: parseFloat(co2Tons.toFixed(4)),
+      creditsNeeded: parseFloat(creditsNeeded.toFixed(2))
     };
   }
 
@@ -90,6 +97,40 @@ class CarbonCalculator {
       code: key,
       carbonIntensity: CARBON_INTENSITY[key]
     }));
+  }
+
+  // Demo scenarios that show meaningful carbon credit needs
+  static getDemoScenarios() {
+    return [
+      {
+        name: "AI Training (Small Model)",
+        gpuType: "A100",
+        hours: 168, // 1 week
+        region: "US-TX", // High carbon intensity
+        description: "Training a small language model for 1 week"
+      },
+      {
+        name: "AI Training (Large Model)", 
+        gpuType: "H100",
+        hours: 720, // 1 month
+        region: "China",
+        description: "Training a large language model for 1 month"
+      },
+      {
+        name: "Crypto Mining Operation",
+        gpuType: "RTX4090", 
+        hours: 2160, // 3 months
+        region: "Australia",
+        description: "GPU crypto mining for 3 months"
+      },
+      {
+        name: "Research Project",
+        gpuType: "A100",
+        hours: 500, // ~3 weeks continuous
+        region: "US",
+        description: "Scientific computing research project"
+      }
+    ];
   }
 }
 

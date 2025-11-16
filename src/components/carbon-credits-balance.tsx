@@ -21,15 +21,27 @@ export const CarbonCreditsBalance: React.FC<CarbonCreditsBalanceProps> = ({ wall
 
   useEffect(() => {
     if (walletAddress) {
+      console.log(`🔄 Loading credits for wallet: ${walletAddress}`);
       loadCredits();
+    } else {
+      // Clear credits when wallet is disconnected
+      console.log('🔄 Wallet disconnected, clearing credits');
+      setCredits([]);
+      setTotalCredits(0);
     }
   }, [walletAddress]);
 
   useEffect(() => {
     // Listen for carbon credits updates
     const handleCreditUpdate = (event: CustomEvent) => {
-      console.log('🔄 Carbon credits updated, refreshing balance...');
-      loadCredits();
+      const { walletAddress: eventWallet } = event.detail || {};
+      console.log(`🔄 Carbon credits updated for wallet: ${eventWallet}`);
+      
+      // Only refresh if the event is for the current wallet
+      if (eventWallet === walletAddress) {
+        console.log('🔄 Refreshing balance for current wallet...');
+        loadCredits();
+      }
     };
 
     window.addEventListener('carbon-credits-updated', handleCreditUpdate as EventListener);
@@ -40,18 +52,31 @@ export const CarbonCreditsBalance: React.FC<CarbonCreditsBalanceProps> = ({ wall
   }, [walletAddress]);
 
   const loadCredits = async () => {
+    if (!walletAddress) return;
+    
     setIsLoading(true);
+    console.log(`📊 Loading credits for wallet: ${walletAddress}`);
+    
     try {
-      // For now, load from localStorage (in production, this would be from your backend)
+      // Clear existing credits first to avoid stale data
+      setCredits([]);
+      setTotalCredits(0);
+      
+      // Load from localStorage (in production, this would be from your backend)
       const storedCredits = localStorage.getItem(`carbon-credits-${walletAddress}`);
       if (storedCredits) {
         const parsedCredits = JSON.parse(storedCredits);
+        console.log(`📊 Found ${parsedCredits.length} credits for wallet ${walletAddress}`);
         setCredits(parsedCredits);
         const total = parsedCredits.reduce((sum: number, credit: CarbonCredit) => sum + credit.quantity, 0);
         setTotalCredits(total);
+      } else {
+        console.log(`📊 No credits found for wallet ${walletAddress}`);
       }
     } catch (error) {
       console.error('Error loading carbon credits:', error);
+      setCredits([]);
+      setTotalCredits(0);
     } finally {
       setIsLoading(false);
     }

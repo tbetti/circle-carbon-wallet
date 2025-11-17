@@ -10,7 +10,7 @@
   "dependencies": {
     "@circle-fin/adapter-solana": "^1.1.1",
     "@circle-fin/adapter-viem-v2": "^1.1.0",
-    "@circle-fin/bridge-kit": "^1.1.1",
+    "@circle-fin/bridge-kit": "^1.1.2",
     "@openzeppelin/contracts": "^5.4.0",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-select": "^2.2.6",
